@@ -1,0 +1,95 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPublishedPosts, readingMinutes, type Post } from '../../lib/content';
+import { breadcrumbs } from '../../lib/jsonld';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const posts = await getPublishedPosts();
+  return paginate(posts, { pageSize: site.blog.pageSize });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<Post> };
+const isFirst = page.currentPage === 1;
+const title = isFirst ? 'Resources' : `Resources, page ${page.currentPage}`;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Resources', path: '/blog/' },
+];
+---
+
+<BaseLayout
+  title={title}
+  description="Plain-spoken guides for small-business owners and managers on safe AI use at work, AI-use policies and checking AI output."
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">Resources</p>
+      <h1 class="h-display max-w-[860px]">Guides for teams that use AI</h1>
+      <p class="lead lead-xl max-w-[640px]">
+        Short, practical reading for owners and managers. General information, not legal advice.
+      </p>
+      <ol class="mt-6 flex flex-col border-t border-line">
+        {page.data.map((post) => (
+          <li class="border-b border-line">
+            <article class="flex flex-col gap-2 py-8 md:flex-row md:gap-12">
+              <p class="caption md:w-44 md:flex-none md:pt-1.5">
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                <span aria-hidden="true"> · </span>
+                {readingMinutes(post.body)} min read
+              </p>
+              <div class="flex max-w-[720px] flex-col gap-2">
+                <h2 class="font-display text-2xl leading-tight font-bold">
+                  <a href={`/blog/${post.id}/`} class="text-ink no-underline hover:text-evergreen">
+                    {post.data.title}
+                  </a>
+                  {post.data.draft && <span class="tbd ml-2 align-middle font-sans text-xs">Draft</span>}
+                </h2>
+                <p class="text-slate">{post.data.description}</p>
+                {post.data.tags.length > 0 && (
+                  <ul class="flex flex-wrap gap-2 pt-1" aria-label="Tags">
+                    {post.data.tags.map((t) => (
+                      <li class="rounded-full bg-mint px-2.5 py-0.5 text-[13px] font-medium text-evergreen">{t}</li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </article>
+          </li>
+        ))}
+      </ol>
+      {page.lastPage > 1 && (
+        <nav aria-label="Pagination" class="flex items-center justify-between pt-6">
+          {page.url.prev ? (
+            <a href={page.url.prev} class="text-link">
+              <span aria-hidden="true">←</span> Newer posts
+            </a>
+          ) : (
+            <span />
+          )}
+          <span class="caption">
+            Page {page.currentPage} of {page.lastPage}
+          </span>
+          {page.url.next ? (
+            <a href={page.url.next} class="text-link">
+              Older posts <span aria-hidden="true">→</span>
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
+    </div>
+  </section>
+  <CtaBand
+    title="Put rules around the AI your team"
+    highlight="already uses"
+    lead="Trained staff, a signed policy and dated records, in one place."
+    location="blog_band"
+  />
+</BaseLayout>

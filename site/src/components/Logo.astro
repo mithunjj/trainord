@@ -1,0 +1,35 @@
+---
+/**
+ * Trainord wordmark (Logo C "Compass O"). Outlined paths, never live text.
+ * variant "dark" = Ink + Evergreen tip (light backgrounds); "white" = White + Citron tip (Forest only).
+ * Inside a link that has its own label, pass decorative so the SVG is aria-hidden.
+ */
+import { LOGO_LETTERS, LOGO_TIP } from '../lib/logo-paths';
+
+interface Props {
+  variant?: 'dark' | 'white';
+  height?: number;
+  decorative?: boolean;
+  class?: string;
+}
+const { variant = 'dark', height = 26, decorative = false, class: className } = Astro.props;
+const letters = variant === 'white' ? '#FFFFFF' : '#0F1A24';
+const tip = variant === 'white' ? '#E3F27A' : '#0E5A4A';
+const width = Math.round((height * 3810) / 772);
+---
+
+<svg
+  aria-hidden={decorative ? 'true' : undefined}
+  role={decorative ? undefined : 'img'}
+  aria-label={decorative ? undefined : 'Trainord'}
+  viewBox="11 13 3810 772"
+  height={height}
+  width={width}
+  class={className}
+  xmlns="http://www.w3.org/2000/svg"
+  focusable="false"
+>
+  <path d={LOGO_LETTERS} fill={letters}></path>
+  <circle cx="2541.5" cy="497.0" r="220.0" fill="none" stroke={letters} stroke-width="136"></circle>
+  <path d={LOGO_TIP} fill={tip}></path>
+</svg>

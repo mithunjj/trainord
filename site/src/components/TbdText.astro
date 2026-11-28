@@ -1,0 +1,12 @@
+---
+/**
+ * Renders text and turns every "[TBD…]" placeholder into the yellow dashed chip.
+ * Never use inside a heading. scripts/check-tbd.mjs fails production builds while any remain.
+ */
+interface Props {
+  text: string;
+}
+const parts = Astro.props.text.split(/(\[TBD[^\]]*\])/g).filter(Boolean);
+---
+
+{parts.map((p) => (p.startsWith('[TBD') ? <span class="tbd">{p}</span> : p))}

@@ -1,0 +1,61 @@
+---
+/** Native <details>; +/× marker; heading sticky on desktop. */
+import { getFaqs } from '../lib/content';
+import TbdText from './TbdText.astro';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Straight answers' } = Astro.props;
+const faqs = await getFaqs();
+---
+
+<div class="flex flex-wrap items-start gap-x-12 gap-y-8">
+  <div class="flex min-w-0 flex-[1_1_300px] flex-col gap-3.5 md:sticky md:top-[104px]">
+    <p class="eyebrow">Questions</p>
+    <h2 class="h2">{title}</h2>
+    <p class="text-slate">
+      Something else?{' '}
+      <a href="/contact/" class="font-semibold">
+        Ask us
+      </a>
+    </p>
+  </div>
+  <div class="flex min-w-0 flex-[2_1_520px] flex-col border-t border-[#D5DCD9]">
+    {faqs.map((q) => (
+      <details open={q.data.openByDefault} class="faq border-b border-[#D5DCD9]">
+        <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-4 py-5 text-lg font-semibold">
+          <span>{q.data.question}</span>
+          <span
+            class="marker flex size-8 flex-none items-center justify-center rounded-full border border-[#D5DCD9] bg-white"
+            aria-hidden="true"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#0E5A4A"
+              stroke-width="2.5"
+              stroke-linecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+        </summary>
+        <p class="mb-5.5 max-w-[680px] text-slate">
+          <TbdText text={q.data.answer} />
+        </p>
+      </details>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marker {
+    transition: transform 0.2s;
+  }
+  .faq[open] .marker {
+    transform: rotate(45deg);
+  }
+</style>

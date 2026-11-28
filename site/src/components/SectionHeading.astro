@@ -1,0 +1,21 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 'h1' | 'h2';
+  id?: string;
+  class?: string;
+}
+const { eyebrow, title, lead, level = 'h2', id, class: className } = Astro.props;
+const Tag = level;
+---
+
+<div class:list={['flex max-w-[720px] flex-col gap-3.5', className]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <Tag id={id} class={level === 'h1' ? 'h-display' : 'h2'}>
+    {title}
+  </Tag>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</div>

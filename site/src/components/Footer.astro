@@ -1,0 +1,46 @@
+---
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-mist text-[15px] leading-[1.6]">
+  <div class="container-site flex flex-col gap-12 pt-16 pb-8">
+    <div class="flex flex-wrap justify-between gap-x-16 gap-y-10">
+      <div class="flex max-w-[340px] flex-[1_1_280px] flex-col gap-3.5">
+        <a href="/" aria-label={`${site.name} home`} class="inline-flex self-start">
+          <Logo height={24} decorative />
+        </a>
+        <p class="text-slate">{site.tagline}</p>
+        <a href={site.primaryCta.href} class="btn btn-primary self-start" data-cta="footer">
+          {site.primaryCta.label}
+        </a>
+      </div>
+      <div class="grid flex-[2_1_480px] grid-cols-[repeat(auto-fit,minmax(140px,1fr))] gap-8">
+        {site.footer.columns.map((col) => (
+          <nav aria-label={col.title} class="flex flex-col gap-1">
+            <h2 class="pb-1.5 font-sans text-[13px] font-semibold tracking-[0.08em] text-slate uppercase">
+              {col.title}
+            </h2>
+            <ul class="flex flex-col">
+              {col.links.map((l) => (
+                <li>
+                  <a href={l.href} class="inline-flex min-h-11 items-center text-ink no-underline hover:text-evergreen">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+    </div>
+    <div class="flex flex-wrap justify-between gap-x-8 gap-y-3 border-t border-line pt-6 text-sm text-slate">
+      <p class="max-w-[720px]">{site.footer.disclaimer}</p>
+      <p>
+        © {year} {site.name}
+      </p>
+    </div>
+  </div>
+</footer>

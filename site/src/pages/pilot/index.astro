@@ -1,0 +1,96 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Field from '../../components/Field.astro';
+import FormShell from '../../components/FormShell.astro';
+import TbdText from '../../components/TbdText.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSingleton } from '../../lib/content';
+import { COUNTRIES, STAFF_COUNTS } from '../../lib/form-constants';
+import { breadcrumbs } from '../../lib/jsonld';
+import { site } from '../../site.config';
+
+const pilot = await getSingleton('pilot');
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Join the pilot', path: '/pilot/' },
+];
+---
+
+<BaseLayout
+  title="Join the pilot"
+  description="Join the Trainord pilot: staff training on safe AI use, a signed AI-use policy and dated records for your small business. 6 questions, 2 minutes."
+  jsonLd={[breadcrumbs(crumbs)]}
+  hideStickyCta
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <div class="flex flex-wrap items-start gap-x-14 gap-y-10">
+        <div class="flex min-w-0 flex-[1_1_360px] flex-col gap-5">
+          <p class="eyebrow">The pilot</p>
+          <h1 class="h-display">Join the pilot</h1>
+          <p class="lead">{pilot.lead}</p>
+          <dl class="flex flex-col rounded-card bg-mint px-6 py-2">
+            {pilot.terms.map((row, i) => (
+              <div
+                class:list={[
+                  'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3.5',
+                  i < pilot.terms.length - 1 && 'border-b border-white',
+                ]}
+              >
+                <dt class="text-slate">{row.label}</dt>
+                <dd class="font-medium">
+                  <TbdText text={row.value} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p class="text-sm text-slate">
+            What you get: trained staff, a signed AI-use policy and dated proof. We reply within{' '}
+            <TbdText text={pilot.replyTime} /> working days.
+          </p>
+        </div>
+
+        <div class="min-w-0 flex-[1_1_480px] rounded-panel border border-line p-[clamp(20px,4vw,40px)] shadow-[var(--shadow-s1)]">
+          <h2 class="h3 pb-1">Tell us about your team</h2>
+          <p class="caption pb-5">
+            {site.effortNote} · {pilot.paymentNote}
+          </p>
+          <FormShell
+            action="/api/lead/"
+            kind="pilot"
+            submitLabel={site.primaryCta.label}
+            successTitle="Thanks, you’re on the list"
+            successBody="We’ve got your details and will be in touch about the pilot soon."
+          >
+            <div class="grid gap-4 sm:grid-cols-2">
+              <Field label="Your name" name="name" autocomplete="name" maxlength={120} />
+              <Field
+                label="Work email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="name@business.com"
+              />
+            </div>
+            <Field label="Business name" name="business" autocomplete="organization" />
+            <div class="grid gap-4 sm:grid-cols-2">
+              <Field label="Number of staff" name="staff_count" type="select" options={STAFF_COUNTS} />
+              <Field
+                label="Your role"
+                name="role"
+                autocomplete="organization-title"
+                placeholder="e.g. Owner"
+                maxlength={120}
+              />
+            </div>
+            <Field label="Country" name="country" type="select" options={COUNTRIES} autocomplete="country-name" />
+            <p slot="note" class="caption">
+              We use this only to contact you about the pilot. See our <a href="/privacy/">privacy notice</a>.
+            </p>
+          </FormShell>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

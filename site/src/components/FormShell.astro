@@ -1,0 +1,49 @@
+---
+/**
+ * Wraps a form: honeypot, Turnstile widget, submit button, status region and the enhancement script.
+ * Without JS it is a normal POST that redirects to the thank-you page.
+ */
+import { HONEYPOT } from '../lib/form-constants';
+
+interface Props {
+  action: string;
+  kind: 'pilot' | 'contact';
+  submitLabel: string;
+  successTitle: string;
+  successBody: string;
+}
+const { action, kind, submitLabel, successTitle, successBody } = Astro.props;
+const siteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || (import.meta.env.DEV ? '1x00000000000000000000AA' : '');
+---
+
+<div data-form-wrap>
+  <form method="post" action={action} data-form={kind} novalidate class="flex flex-col gap-4">
+    <slot />
+    <div class="hp-field" aria-hidden="true">
+      <label for={`hp-${kind}`}>Leave this field empty</label>
+      <input id={`hp-${kind}`} type="text" name={HONEYPOT} tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="referrer" value="" />
+    {siteKey && (
+      <div class="cf-turnstile min-h-[65px]" data-sitekey={siteKey} data-size="flexible" data-theme="light" />
+    )}
+    <p class="field-error" data-form-error role="alert"></p>
+    <div class="flex flex-col gap-3 pt-1">
+      <button type="submit" class="btn btn-primary btn-lg self-start" data-label={submitLabel}>
+        {submitLabel}
+      </button>
+      <slot name="note" />
+    </div>
+  </form>
+  <div data-form-success hidden tabindex="-1" class="flex flex-col gap-3 rounded-card bg-mint p-8">
+    <h2 class="h3">{successTitle}</h2>
+    <p class="text-slate">{successBody}</p>
+  </div>
+</div>
+
+{siteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<script>
+  import { enhanceForms } from '../scripts/forms';
+  enhanceForms();
+</script>

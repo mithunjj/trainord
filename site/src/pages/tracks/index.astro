@@ -1,0 +1,42 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import TrackGrid from '../../components/TrackGrid.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSingleton } from '../../lib/content';
+import { breadcrumbs } from '../../lib/jsonld';
+import { site } from '../../site.config';
+
+const home = await getSingleton('home');
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Tracks', path: '/tracks/' },
+];
+---
+
+<BaseLayout
+  title="Training tracks"
+  description="Short training tracks on safe AI use at work, written for staff who use AI chat and writing tools, not for engineers."
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">Training tracks</p>
+      <h1 class="h-display max-w-[860px]">{home.tracksTitle}</h1>
+      <p class="lead lead-xl max-w-[640px]">
+        {home.tracksLead} Track names are drafts and may change before the pilot starts.
+      </p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="tracks_hero">
+          {site.primaryCta.label}
+        </a>
+        <span class="caption">{site.effortNote}</span>
+      </div>
+      <div class="pt-8">
+        <TrackGrid headingLevel="h2" />
+      </div>
+    </div>
+  </section>
+  <CtaBand title={home.finalTitle} highlight={home.finalHighlight} lead={home.finalLead} location="tracks_band" />
+</BaseLayout>

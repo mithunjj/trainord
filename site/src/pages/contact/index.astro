@@ -1,0 +1,65 @@
+---
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Field from '../../components/Field.astro';
+import FormShell from '../../components/FormShell.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { breadcrumbs } from '../../lib/jsonld';
+import { site } from '../../site.config';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Contact', path: '/contact/' },
+];
+---
+
+<BaseLayout
+  title="Contact"
+  description="Questions about Trainord or the pilot? Send us a message and a real person will reply."
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <div class="flex flex-wrap items-start gap-x-14 gap-y-10">
+        <div class="flex min-w-0 flex-[1_1_320px] flex-col gap-5">
+          <h1 class="h-display">Talk to us</h1>
+          <p class="lead">
+            Questions about Trainord or the pilot? Send a message and one of the people building it will reply.
+          </p>
+          <p class="text-slate">
+            Prefer email?{' '}
+            <a href={`mailto:${site.contactEmail}`} class="font-semibold">
+              {site.contactEmail}
+            </a>
+          </p>
+          <div class="flex flex-col gap-2 border-t border-line pt-5">
+            <p class="font-semibold">Ready to start?</p>
+            <a href={site.primaryCta.href} class="btn btn-primary self-start" data-cta="contact_page">
+              {site.primaryCta.label}
+            </a>
+            <p class="caption">{site.effortNote}</p>
+          </div>
+        </div>
+        <div class="min-w-0 flex-[1_1_480px] rounded-panel border border-line p-[clamp(20px,4vw,40px)] shadow-[var(--shadow-s1)]">
+          <h2 class="h3 pb-5">Send a message</h2>
+          <FormShell
+            action="/api/contact/"
+            kind="contact"
+            submitLabel="Send message"
+            successTitle="Thanks, message sent"
+            successBody="We’ve got your message and will reply by email soon."
+          >
+            <div class="grid gap-4 sm:grid-cols-2">
+              <Field label="Your name" name="name" autocomplete="name" maxlength={120} />
+              <Field label="Email" name="email" type="email" autocomplete="email" placeholder="name@business.com" />
+            </div>
+            <Field label="Message" name="message" type="textarea" minlength={10} maxlength={5000} />
+            <p slot="note" class="caption">
+              We use this only to reply to you. See our <a href="/privacy/">privacy notice</a>.
+            </p>
+          </FormShell>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

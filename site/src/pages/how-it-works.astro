@@ -1,0 +1,101 @@
+---
+import ArtefactSamples from '../components/ArtefactSamples.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PilotPanel from '../components/PilotPanel.astro';
+import Steps from '../components/Steps.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSingleton } from '../lib/content';
+import { breadcrumbs } from '../lib/jsonld';
+import { site } from '../site.config';
+
+const home = await getSingleton('home');
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'How it works', path: '/how-it-works/' },
+];
+const detail = [
+  {
+    title: 'You set up your team',
+    points: [
+      'Create your business account and add staff by email.',
+      'Choose which tracks each person takes. Everyone starts with the basics.',
+      'Edit the starter policy template so it fits how your business works. We recommend your own legal adviser reviews it.',
+    ],
+  },
+  {
+    title: 'Staff train and sign',
+    points: [
+      'Each person gets their own login. Nothing to install.',
+      'Tracks are short and practical, done at their desk.',
+      'When they finish, they read your AI-use policy and sign it online.',
+    ],
+  },
+  {
+    title: 'You keep the record',
+    points: [
+      'See who has finished and who is overdue at a glance.',
+      'Send reminders with one click.',
+      'Download a Trainord completion certificate per person, or one dated record for the whole team.',
+    ],
+  },
+];
+---
+
+<BaseLayout
+  title="How it works"
+  description="How Trainord works: invite your team, they complete short tracks and sign your AI-use policy, and you keep a dated record."
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <p class="eyebrow">How it works</p>
+      <h1 class="h-display max-w-[860px]">{home.stepsTitle}</h1>
+      <p class="lead lead-xl max-w-[640px]">
+        Three steps for small-business owners and managers whose staff already use AI tools. You end up with trained
+        staff, a signed AI-use policy and dated proof.
+      </p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
+        <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="how_hero">
+          {site.primaryCta.label}
+        </a>
+        <span class="caption">{site.effortNote}</span>
+      </div>
+      <div class="pt-10">
+        <Steps steps={home.steps} headingLevel="h2" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-mist" aria-labelledby="detail-title">
+    <div class="container-site flex flex-wrap items-start gap-12">
+      <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-10">
+        <h2 id="detail-title" class="h2">
+          Step by step
+        </h2>
+        {detail.map((d, i) => (
+          <div class="flex flex-col gap-3">
+            <h3 class="h3">
+              <span class="text-evergreen">{i + 1}.</span> {d.title}
+            </h3>
+            <ul class="flex list-disc flex-col gap-1.5 pl-5 text-slate">
+              {d.points.map((p) => (
+                <li>{p}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <ArtefactSamples />
+    </div>
+  </section>
+
+  <section class="section bg-white">
+    <div class="container-site">
+      <PilotPanel location="how_pilot_panel" />
+    </div>
+  </section>
+
+  <CtaBand title={home.finalTitle} highlight={home.finalHighlight} lead={home.finalLead} location="how_band" />
+</BaseLayout>

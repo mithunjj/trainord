@@ -1,0 +1,46 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Analytics from '../components/Analytics.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import SEO, { type SeoProps } from '../components/SEO.astro';
+import StickyCta from '../components/StickyCta.astro';
+import { site } from '../site.config';
+
+interface Props extends SeoProps {
+  /** Hide the phone sticky "Join the pilot" bar (pilot/contact/thank-you pages). */
+  hideStickyCta?: boolean;
+}
+const { hideStickyCta = false, ...seo } = Astro.props;
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-jakarta" />
+    <SEO {...seo} />
+    <slot name="head" />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#main"
+      class="sr-only z-50 rounded-btn bg-evergreen px-4 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+    {!hideStickyCta && <StickyCta />}
+    <Analytics />
+  </body>
+</html>

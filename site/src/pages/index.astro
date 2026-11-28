@@ -1,0 +1,146 @@
+---
+import ArtefactSamples from '../components/ArtefactSamples.astro';
+import CtaBand from '../components/CtaBand.astro';
+import FaqList from '../components/FaqList.astro';
+import FounderBlock from '../components/FounderBlock.astro';
+import PilotPanel from '../components/PilotPanel.astro';
+import ProductMock from '../components/ProductMock.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import Steps from '../components/Steps.astro';
+import TbdText from '../components/TbdText.astro';
+import TrackGrid from '../components/TrackGrid.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSingleton } from '../lib/content';
+import { site } from '../site.config';
+
+const home = await getSingleton('home');
+const pilot = await getSingleton('pilot');
+---
+
+<BaseLayout
+  title={`${site.name}: safe AI use training for small business teams`}
+  description={site.description}
+  plainTitle
+>
+  <!-- 1 Hero -->
+  <section class="bg-white pt-12 pb-16 md:pt-16 md:pb-22">
+    <div class="container-site flex flex-wrap items-center gap-14">
+      <div class="flex min-w-0 flex-[1_1_440px] flex-col gap-5.5">
+        <p class="inline-flex items-center gap-2 self-start rounded-full bg-mint py-1.5 pr-3.5 pl-2 text-sm font-semibold text-evergreen">
+          <span class="rounded-full bg-evergreen px-2 py-0.5 text-xs text-white">Pilot</span>
+          <span>{home.pill}</span>
+        </p>
+        <h1 class="h-display">
+          {home.heroTitle} <span class="highlight">{home.heroHighlight}</span>
+        </h1>
+        <p class="lead lead-xl max-w-[540px]">{home.heroLead}</p>
+        <p class="text-base font-medium">
+          <TbdText text={home.audienceLine} />
+        </p>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
+          <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="hero">
+            {site.primaryCta.label}
+          </a>
+          <a href={site.secondaryCta.href} class="text-link" data-cta="hero_secondary">
+            {site.secondaryCta.label} <span aria-hidden="true">→</span>
+          </a>
+        </div>
+        <p class="caption">
+          {site.effortNote} · {pilot.paymentNote}
+        </p>
+      </div>
+      <ProductMock />
+    </div>
+  </section>
+
+  <!-- 2 Problem (numbered list, no cards) -->
+  <section class="bg-mist py-16 md:py-20" aria-labelledby="problem">
+    <div class="container-site flex flex-col gap-10">
+      <SectionHeading eyebrow="Sound familiar?" title={home.problemTitle} id="problem" />
+      <ol class="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-x-10 gap-y-8">
+        {home.problems.map((p, i) => (
+          <li class="flex flex-col gap-2.5 border-t-2 border-ink pt-5">
+            <span class="font-display text-[15px] font-extrabold text-evergreen">{String(i + 1).padStart(2, '0')}</span>
+            <p class="text-xl leading-[1.35] font-semibold">{p.title}</p>
+            <p class="text-base text-slate">{p.body}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3 What you get + proof -->
+  <section class="section section-lg bg-white" aria-labelledby="what-you-get">
+    <div class="container-site flex flex-col gap-12">
+      <SectionHeading eyebrow="What you get" title={home.getsTitle} lead={home.getsLead} id="what-you-get" />
+      <div class="flex flex-wrap items-center gap-12">
+        <ol class="flex min-w-0 flex-[1_1_380px] flex-col gap-8">
+          {home.gets.map((g, i) => (
+            <li class="flex items-start gap-5">
+              <span class="flex size-12 flex-none items-center justify-center rounded-xl bg-mint font-display font-extrabold text-evergreen">
+                {i + 1}
+              </span>
+              <div class="flex flex-col gap-1.5">
+                <h3 class="h3">{g.title}</h3>
+                <p class="text-slate">{g.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <ArtefactSamples />
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Pilot terms (high on the page) -->
+  <section id="pilot" class="bg-white pb-16 md:pb-26">
+    <div class="container-site">
+      <PilotPanel location="home_pilot_panel" />
+    </div>
+  </section>
+
+  <!-- 5 How it works (timeline) -->
+  <section id="how" class="section bg-mist" aria-labelledby="how-title">
+    <div class="container-site flex flex-col gap-12">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <SectionHeading eyebrow="How it works" title={home.stepsTitle} id="how-title" />
+        <a href="/how-it-works/" class="text-link">
+          See the full walkthrough <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <Steps steps={home.steps} />
+    </div>
+  </section>
+
+  <!-- 6 Training tracks (the one card grid) -->
+  <section id="tracks" class="section section-lg bg-white" aria-labelledby="tracks-title">
+    <div class="container-site flex flex-col gap-12">
+      <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <SectionHeading eyebrow="Training tracks" title={home.tracksTitle} lead={home.tracksLead} id="tracks-title" />
+        <a href="/tracks/" class="text-link">
+          See all tracks <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <TrackGrid />
+    </div>
+  </section>
+
+  <!-- 7 Who's behind Trainord -->
+  <section class="bg-white pb-16 md:pb-26">
+    <div class="container-site">
+      <div class="border-t border-line pt-16 md:pt-18">
+        <FounderBlock />
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 FAQ -->
+  <section id="faq" class="section bg-mist">
+    <div class="container-site">
+      <FaqList />
+    </div>
+  </section>
+
+  <!-- 9 Final CTA -->
+  <CtaBand title={home.finalTitle} highlight={home.finalHighlight} lead={home.finalLead} />
+</BaseLayout>

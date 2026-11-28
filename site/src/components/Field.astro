@@ -1,0 +1,46 @@
+---
+interface Props {
+  label: string;
+  name: string;
+  type?: 'text' | 'email' | 'textarea' | 'select';
+  autocomplete?: string;
+  options?: readonly string[];
+  placeholder?: string;
+  minlength?: number;
+  maxlength?: number;
+  class?: string;
+}
+const {
+  label,
+  name,
+  type = 'text',
+  autocomplete,
+  options = [],
+  placeholder,
+  minlength,
+  maxlength = 160,
+  class: className,
+} = Astro.props;
+const id = `f-${name}`;
+const errId = `${id}-error`;
+const common = { id, name, required: true, 'aria-describedby': errId, class: 'field-input' };
+---
+
+<div class:list={['flex flex-col gap-1.5', className]}>
+  <label for={id} class="text-[15px] font-medium">
+    {label}
+  </label>
+  {type === 'select' ? (
+    <select {...common} autocomplete={autocomplete}>
+      <option value="">Choose one</option>
+      {options.map((o) => (
+        <option value={o}>{o}</option>
+      ))}
+    </select>
+  ) : type === 'textarea' ? (
+    <textarea {...common} rows={6} minlength={minlength} maxlength={maxlength} placeholder={placeholder} />
+  ) : (
+    <input {...common} type={type} autocomplete={autocomplete} placeholder={placeholder} maxlength={maxlength} />
+  )}
+  <p id={errId} class="field-error" aria-live="polite"></p>
+</div>

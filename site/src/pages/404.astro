@@ -1,0 +1,36 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout title="Page not found" description="The page you were looking for doesn't exist or has moved." noindex>
+  <section class="section bg-white">
+    <div class="container-site flex max-w-[720px] flex-col gap-6">
+      <p class="eyebrow">404</p>
+      <h1 class="h-display">We can’t find that page</h1>
+      <p class="lead">It may have moved, or the link may be wrong. Try one of these instead.</p>
+      <ul class="flex flex-col">
+        <li>
+          <a href="/" class="text-link">
+            Home <span aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href={site.secondaryCta.href} class="text-link">
+            {site.secondaryCta.label} <span aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a href="/blog/" class="text-link">
+            Resources <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+      <div>
+        <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="404">
+          {site.primaryCta.label}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

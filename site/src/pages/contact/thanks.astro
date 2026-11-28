@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../site.config';
+---
+
+<BaseLayout title="Message sent" description="We've received your message." noindex hideStickyCta>
+  <section class="section bg-white">
+    <div class="container-site flex max-w-[720px] flex-col gap-6">
+      <h1 class="h-display">Thanks, message sent</h1>
+      <p class="lead">We’ve got your message and will reply by email soon.</p>
+      <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="contact_thanks">
+          {site.primaryCta.label}
+        </a>
+        <a href="/" class="text-link">
+          Back to home <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

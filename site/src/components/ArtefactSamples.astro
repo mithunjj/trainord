@@ -1,0 +1,51 @@
+---
+/** Sample completion certificate + starter policy template, shown as real artefacts. */
+import Logo from './Logo.astro';
+---
+
+<div class="flex min-w-0 flex-[1_1_480px] flex-col gap-5 rounded-panel bg-mist p-[clamp(20px,4vw,40px)]">
+  <figure class="flex flex-col gap-3 rounded-xl border border-line bg-white p-7 shadow-[0_12px_32px_rgba(15,26,36,0.08)]">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <Logo height={24} />
+      <span class="text-xs text-muted">ID TR-0000-0000</span>
+    </div>
+    <figcaption class="pt-2 text-xs font-semibold tracking-[0.1em] text-evergreen uppercase">
+      Completion certificate · sample
+    </figcaption>
+    <p class="font-display text-2xl leading-tight font-bold">Jordan Example</p>
+    <p class="text-[15px] text-slate">
+      completed <b class="text-ink">AI basics at work</b> on November 14, 2026.
+    </p>
+    <p class="border-t border-line pt-2.5 text-[13px] text-muted">
+      Records training completed. Not a professional credential.
+    </p>
+  </figure>
+  <figure class="flex flex-col gap-2.5 rounded-xl border border-line bg-white px-7 py-6 shadow-[0_12px_32px_rgba(15,26,36,0.08)]">
+    <figcaption class="text-xs font-semibold tracking-[0.1em] text-evergreen uppercase">
+      Starter policy template · sample
+    </figcaption>
+    <p class="font-display text-xl font-bold">AI use at [Your business]</p>
+    <ol class="flex list-decimal flex-col gap-1 pl-5 text-[15px] text-slate">
+      <li>Which AI tools staff may use</li>
+      <li>What must never be entered</li>
+      <li>Checking AI output before it goes out</li>
+      <li>Reporting a mistake</li>
+    </ol>
+    <p class="flex items-center gap-2.5 border-t border-line pt-2 text-[13px] text-slate">
+      <svg
+        aria-hidden="true"
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#0E5A4A"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20 6 9 17l-5-5"></path>
+      </svg>
+      Signed by Jordan Example · Nov 14, 2026
+    </p>
+  </figure>
+</div>

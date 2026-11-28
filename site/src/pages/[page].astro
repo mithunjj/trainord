@@ -1,0 +1,30 @@
+---
+/** Prose pages from the `pages` collection: /about/, /privacy/, /terms/. */
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import FounderBlock from '../components/FounderBlock.astro';
+import ProseLayout from '../layouts/ProseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  return pages.map((entry) => ({ params: { page: entry.id }, props: { entry } }));
+}) satisfies GetStaticPaths;
+
+const { entry } = Astro.props as { entry: CollectionEntry<'pages'> };
+const { Content } = await render(entry);
+const isLegal = entry.id === 'privacy' || entry.id === 'terms';
+---
+
+<ProseLayout
+  title={entry.data.title}
+  description={entry.data.description}
+  updatedDate={entry.data.updatedDate}
+  showCta={!isLegal}
+>
+  <Content />
+  {entry.id === 'about' && (
+    <div slot="after" class="mt-12 border-t border-line pt-14">
+      <FounderBlock showMoreLink={false} eyebrow="Founder" />
+    </div>
+  )}
+</ProseLayout>

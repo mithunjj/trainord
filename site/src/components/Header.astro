@@ -1,0 +1,119 @@
+---
+import { site } from '../site.config';
+import Logo from './Logo.astro';
+
+const path = Astro.url.pathname;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="sticky top-0 z-30 border-b border-line bg-white">
+  <div class="container-site flex h-[72px] items-center justify-between gap-6">
+    <a href="/" aria-label={`${site.name} home`} class="inline-flex min-h-11 items-center">
+      <Logo height={26} decorative />
+    </a>
+    <div class="flex items-center gap-3 md:gap-7">
+      <nav aria-label="Main" class="hidden md:block">
+        <ul class="flex gap-6 text-[15px] font-medium">
+          {site.nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="inline-flex min-h-11 items-center text-ink no-underline hover:text-evergreen aria-[current=page]:text-evergreen"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <a href={site.primaryCta.href} class="btn btn-primary" data-cta="header">
+        {site.primaryCta.label}
+      </a>
+      <button
+        type="button"
+        class="menu-btn hidden size-11 items-center justify-center rounded-btn border-[1.5px] border-secondary-border bg-white"
+        aria-label="Menu"
+        aria-controls="site-menu"
+        aria-expanded="false"
+      >
+        <svg
+          class="icon-open"
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#0F1A24"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+        <svg
+          class="icon-close hidden"
+          aria-hidden="true"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#0F1A24"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M6 6l12 12M18 6 6 18"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <nav id="site-menu" aria-label="Main" class="border-t border-line bg-white md:hidden" hidden>
+    <ul class="container-site flex flex-col pt-2 pb-5 text-lg font-medium">
+      {site.nav.map((item, i) => (
+        <li class:list={[i < site.nav.length - 1 && 'border-b border-hairline']}>
+          <a
+            href={item.href}
+            class="flex min-h-12 items-center py-2 text-ink no-underline"
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</header>
+
+<style>
+  /* The menu button only exists with JS; without JS, phones use the footer links (all nav items are there). */
+  @media (max-width: 859.98px) {
+    :global(html.js) .menu-btn {
+      display: inline-flex;
+    }
+  }
+  .menu-btn[aria-expanded='true'] .icon-open {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] .icon-close {
+    display: block;
+  }
+</style>
+
+<script>
+  // The only header JS (~300 bytes): toggles the phone menu panel. No framework island needed.
+  const btn = document.querySelector<HTMLButtonElement>('.menu-btn');
+  const menu = document.getElementById('site-menu');
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+    };
+    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+        set(false);
+        btn.focus();
+      }
+    });
+    matchMedia('(min-width: 860px)').addEventListener('change', (e) => e.matches && set(false));
+  }
+</script>

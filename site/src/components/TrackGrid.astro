@@ -1,0 +1,31 @@
+---
+/** The one card grid per page. */
+import { getTracks } from '../lib/content';
+import TbdText from './TbdText.astro';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+}
+const { headingLevel = 'h3' } = Astro.props;
+const H = headingLevel;
+const tracks = await getTracks();
+---
+
+<ul class="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-5">
+  {tracks.map((t) => (
+    <li class="relative flex min-h-[200px] flex-col gap-3 rounded-card border border-line bg-white p-6 shadow-[var(--shadow-s1)] transition-colors focus-within:border-evergreen hover:border-evergreen">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="rounded-full bg-mint px-2.5 py-0.5 text-xs font-semibold text-evergreen">{t.data.audience}</span>
+        <span class="text-[13px] text-muted">
+          <TbdText text={t.data.minutes} /> min
+        </span>
+      </div>
+      <H class="font-display text-xl leading-[1.3] font-bold">
+        <a href={`/tracks/${t.id}/`} class="text-ink no-underline after:absolute after:inset-0 after:rounded-card">
+          {t.data.title}
+        </a>
+      </H>
+      <p class="text-[15px] leading-[1.55] text-slate">{t.data.summary}</p>
+    </li>
+  ))}
+</ul>

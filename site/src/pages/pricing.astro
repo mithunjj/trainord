@@ -1,0 +1,82 @@
+---
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import PilotPanel from '../components/PilotPanel.astro';
+import TbdText from '../components/TbdText.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSingleton } from '../lib/content';
+import { breadcrumbs } from '../lib/jsonld';
+
+// Pricing page design is "next" on the canvas; this version shows the pilot terms only.
+const home = await getSingleton('home');
+const pilot = await getSingleton('pilot');
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Pricing', path: '/pricing/' },
+];
+const included = [
+  'Training tracks for every member of staff',
+  'The starter policy template, edited to fit your business',
+  'Online policy signing for every employee',
+  'Dated records and Trainord completion certificates',
+  'Direct access to the people building Trainord',
+];
+---
+
+<BaseLayout
+  title="Pricing"
+  description="Trainord pilot pricing and terms for small businesses: what's included, how long it runs and what happens after."
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="h-display max-w-[860px]">Pilot pricing, in plain terms</h1>
+      <p class="lead lead-xl max-w-[640px]">
+        Trainord is in pilot. Here is what it costs, how long it runs and what you get. No hidden extras.
+      </p>
+      <div class="pt-8">
+        <PilotPanel headingLevel="h2" location="pricing_pilot_panel" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-mist" aria-labelledby="included">
+    <div class="container-site flex flex-wrap gap-12">
+      <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
+        <h2 id="included" class="h2">
+          What’s included
+        </h2>
+        <ul class="flex flex-col gap-3">
+          {included.map((item) => (
+            <li class="flex items-start gap-3">
+              <svg
+                class="mt-1 flex-none"
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#0E5A4A"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M20 6 9 17l-5-5" />
+              </svg>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="flex min-w-0 flex-[1_1_380px] flex-col gap-5">
+        <h2 class="h2">After the pilot</h2>
+        <p class="text-slate">
+          <TbdText text={pilot.afterPilot} />
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title={home.finalTitle} highlight={home.finalHighlight} lead={home.finalLead} location="pricing_band" />
+</BaseLayout>

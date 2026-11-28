@@ -1,0 +1,49 @@
+---
+/** Inner content pages: breadcrumbs, H1, lead, prose body, optional final CTA band. */
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { breadcrumbs } from '../lib/jsonld';
+import { formatDate } from '../lib/content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lead?: string;
+  updatedDate?: Date;
+  showCta?: boolean;
+  noindex?: boolean;
+}
+const { title, description, lead, updatedDate, showCta = true, noindex = false } = Astro.props;
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: title, path: Astro.url.pathname },
+];
+---
+
+<BaseLayout title={title} description={description} noindex={noindex} jsonLd={[breadcrumbs(crumbs)]}>
+  <section class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="h-display max-w-[860px]">{title}</h1>
+      {lead && <p class="lead lead-xl max-w-[640px]">{lead}</p>}
+      {updatedDate && (
+        <p class="caption">
+          Last updated <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate, 'long')}</time>
+        </p>
+      )}
+      <div class="prose-site pt-4">
+        <slot />
+      </div>
+      <slot name="after" />
+    </div>
+  </section>
+  {showCta && (
+    <CtaBand
+      title="Put rules around the AI your team"
+      highlight="already uses"
+      lead="Trained staff, a signed policy and dated records, in one place."
+      location={`${Astro.url.pathname.replaceAll('/', '') || 'page'}_band`}
+    />
+  )}
+</BaseLayout>

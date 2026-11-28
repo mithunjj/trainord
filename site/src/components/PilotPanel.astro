@@ -1,0 +1,48 @@
+---
+/** Pilot terms block (Mint panel). Values come from src/content/settings/pilot.yaml. */
+import { getSingleton } from '../lib/content';
+import { site } from '../site.config';
+import TbdText from './TbdText.astro';
+
+interface Props {
+  headingLevel?: 'h2' | 'h1';
+  showCta?: boolean;
+  location?: string;
+}
+const { headingLevel = 'h2', showCta = true, location = 'pilot_panel' } = Astro.props;
+const pilot = await getSingleton('pilot');
+const Tag = headingLevel;
+---
+
+<div class="flex flex-wrap items-start gap-x-12 gap-y-10 rounded-panel bg-mint p-[clamp(28px,5vw,64px)]">
+  <div class="flex min-w-0 flex-[1_1_360px] flex-col gap-4">
+    <p class="eyebrow">The pilot</p>
+    <Tag class={headingLevel === 'h1' ? 'h-display' : 'h2'}>{pilot.title}</Tag>
+    <p class="text-lg text-slate">{pilot.lead}</p>
+    {showCta && (
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta={location}>
+          {site.primaryCta.label}
+        </a>
+      </div>
+    )}
+    <p class="text-sm text-slate">
+      {site.effortNote}. We reply within <TbdText text={pilot.replyTime} /> working days.
+    </p>
+  </div>
+  <dl class="flex min-w-0 flex-[1_1_360px] flex-col rounded-card bg-white px-6 py-2">
+    {pilot.terms.map((row, i) => (
+      <div
+        class:list={[
+          'flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-4',
+          i < pilot.terms.length - 1 && 'border-b border-hairline',
+        ]}
+      >
+        <dt class="text-base text-slate">{row.label}</dt>
+        <dd class="text-base font-medium">
+          <TbdText text={row.value} />
+        </dd>
+      </div>
+    ))}
+  </dl>
+</div>

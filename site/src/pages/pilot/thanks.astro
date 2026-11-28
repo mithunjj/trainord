@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../site.config';
+---
+
+<BaseLayout title="Thanks for joining the pilot" description="We've received your pilot request." noindex hideStickyCta>
+  <section class="section bg-white">
+    <div class="container-site flex max-w-[720px] flex-col gap-6">
+      <p class="eyebrow">The pilot</p>
+      <h1 class="h-display">Thanks, you’re on the list</h1>
+      <p class="lead">
+        We’ve got your details and will be in touch about the pilot soon. In the meantime, here’s how it works.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href={site.secondaryCta.href} class="btn btn-primary btn-lg">
+          {site.secondaryCta.label}
+        </a>
+        <a href="/blog/" class="text-link">
+          Read our resources <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

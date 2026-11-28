@@ -1,0 +1,214 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import CtaBand from '../components/CtaBand.astro';
+import TbdText from '../components/TbdText.astro';
+import { formatDate, readingMinutes, type Post } from '../lib/content';
+import { blogPosting, breadcrumbs, person } from '../lib/jsonld';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  post: Post;
+  headings: { depth: number; slug: string; text: string }[];
+  prev?: Post;
+  next?: Post;
+  related: Post[];
+}
+const { post, headings, prev, next, related } = Astro.props;
+const d = post.data;
+const author = await getEntry(d.author);
+if (!author) throw new Error(`Unknown author for ${post.id}`);
+const path = `/blog/${post.id}/`;
+const ogImage = `/og/${post.id}.png`;
+const minutes = readingMinutes(post.body);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Resources', path: '/blog/' },
+  { name: d.title, path },
+];
+const authorLd = person({
+  name: author.data.name,
+  role: author.data.role,
+  url: '/about/',
+  sameAs: author.data.links.map((l) => l.href),
+});
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  canonical={d.canonicalUrl ?? path}
+  image={ogImage}
+  imageAlt={d.title}
+  type="article"
+  noindex={d.draft}
+  publishedTime={d.pubDate}
+  modifiedTime={d.updatedDate}
+  jsonLd={[
+    breadcrumbs(crumbs),
+    blogPosting({
+      title: d.title,
+      description: d.description,
+      path,
+      image: ogImage,
+      pubDate: d.pubDate,
+      updatedDate: d.updatedDate,
+      author: authorLd,
+      tags: d.tags,
+    }),
+  ]}
+>
+  <article class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-col gap-6">
+      <Breadcrumbs items={crumbs} />
+      <header class="flex max-w-[820px] flex-col gap-5">
+        {d.draft && <p class="tbd self-start text-sm font-semibold">Draft · not published</p>}
+        <h1 class="h-display" style="font-size: clamp(34px, 4.4vw, 54px)">
+          {d.title}
+        </h1>
+        <p class="lead lead-xl">{d.description}</p>
+        <p class="caption flex flex-wrap gap-x-2">
+          <span>
+            By <TbdText text={author.data.name} />
+          </span>
+          <span aria-hidden="true">·</span>
+          <time datetime={d.pubDate.toISOString()}>{formatDate(d.pubDate)}</time>
+          {d.updatedDate && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                Updated <time datetime={d.updatedDate.toISOString()}>{formatDate(d.updatedDate)}</time>
+              </span>
+            </>
+          )}
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
+      </header>
+
+      {d.heroImage && (
+        <Image
+          src={d.heroImage}
+          alt={d.heroImageAlt ?? ''}
+          widths={[640, 960, 1200]}
+          sizes="(min-width: 1200px) 1152px, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          class="h-auto w-full rounded-panel"
+        />
+      )}
+
+      <div class="flex flex-wrap-reverse items-start gap-x-16 gap-y-8 pt-4">
+        <div class="prose-site min-w-0 flex-[1_1_560px]">
+          <slot />
+        </div>
+        {toc.length > 1 && (
+          <nav
+            aria-labelledby="toc-title"
+            class="min-w-0 flex-[0_1_280px] rounded-card bg-mist p-6 lg:sticky lg:top-[104px]"
+          >
+            <h2 id="toc-title" class="eyebrow pb-2">
+              On this page
+            </h2>
+            <ol class="flex flex-col text-[15px]">
+              {toc.map((h) => (
+                <li class:list={[h.depth === 3 && 'pl-4']}>
+                  <a
+                    href={`#${h.slug}`}
+                    class="inline-flex min-h-11 items-center py-1 text-slate no-underline hover:text-evergreen"
+                  >
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
+      </div>
+
+      <aside
+        class="mt-10 flex max-w-[720px] flex-wrap items-center gap-5 border-t border-line pt-8"
+        aria-label="About the author"
+      >
+        {author.data.photo ? (
+          <Image
+            src={author.data.photo}
+            alt={author.data.photoAlt ?? ''}
+            width={72}
+            height={72}
+            class="size-18 rounded-full object-cover"
+          />
+        ) : (
+          <div
+            class="flex size-18 flex-none items-center justify-center rounded-full bg-mint font-display text-xl font-extrabold text-evergreen"
+            aria-hidden="true"
+          >
+            T
+          </div>
+        )}
+        <div class="flex min-w-0 flex-1 flex-col gap-1">
+          <p class="font-semibold">
+            <TbdText text={author.data.name} />
+          </p>
+          <p class="text-[15px] text-slate">
+            <TbdText text={author.data.role} />
+          </p>
+          <p class="text-[15px] text-slate">
+            <TbdText text={author.data.bio} />
+          </p>
+        </div>
+      </aside>
+
+      {(prev || next) && (
+        <nav aria-label="More posts" class="grid gap-4 pt-6 sm:grid-cols-2">
+          {prev ? (
+            <a
+              href={`/blog/${prev.id}/`}
+              class="flex flex-col gap-1 rounded-card border border-line p-5 no-underline hover:border-evergreen"
+            >
+              <span class="caption">← Newer</span>
+              <span class="font-semibold text-ink">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <a
+              href={`/blog/${next.id}/`}
+              class="flex flex-col gap-1 rounded-card border border-line p-5 text-right no-underline hover:border-evergreen"
+            >
+              <span class="caption">Older →</span>
+              <span class="font-semibold text-ink">{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+
+      {related.length > 0 && (
+        <section aria-labelledby="related" class="flex flex-col gap-4 pt-10">
+          <h2 id="related" class="h3">
+            Related reading
+          </h2>
+          <ul class="flex flex-col border-t border-line">
+            {related.map((r) => (
+              <li class="border-b border-line">
+                <a href={`/blog/${r.id}/`} class="flex flex-col gap-0.5 py-4 no-underline">
+                  <span class="font-semibold text-ink">{r.data.title}</span>
+                  <span class="caption">{formatDate(r.data.pubDate)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </article>
+  <CtaBand
+    title="Put rules around the AI your team"
+    highlight="already uses"
+    lead="Trained staff, a signed policy and dated records, in one place."
+    location="post_band"
+  />
+</BaseLayout>

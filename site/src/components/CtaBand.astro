@@ -1,0 +1,36 @@
+---
+/** Final CTA band — the only use of Forest. */
+import { site } from '../site.config';
+
+interface Props {
+  title: string;
+  highlight?: string;
+  lead: string;
+  location?: string;
+}
+const { title, highlight, lead, location = 'final_band' } = Astro.props;
+---
+
+<section class="on-forest section bg-forest text-white" aria-labelledby="final-cta">
+  <div class="container-site flex flex-col items-center gap-5 text-center">
+    <h2
+      id="final-cta"
+      class="max-w-[820px] font-display font-extrabold text-white"
+      style="font-size: clamp(32px, 4vw, 52px); line-height: 1.08; letter-spacing: -0.025em"
+    >
+      {title}
+      {highlight && ' '}
+      {highlight && <span class="text-citron">{highlight}</span>}
+    </h2>
+    <p class="max-w-[560px] text-[19px] text-forest-text">{lead}</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href={site.primaryCta.href} class="btn btn-citron btn-lg" data-cta={location}>
+        {site.primaryCta.label}
+      </a>
+      <a href={site.secondaryCta.href} class="btn btn-outline-dark btn-lg" data-cta={`${location}_secondary`}>
+        {site.secondaryCta.label}
+      </a>
+    </div>
+    <p class="text-sm text-forest-text">{site.effortNote} · no payment details</p>
+  </div>
+</section>

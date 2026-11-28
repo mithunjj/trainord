@@ -1,0 +1,102 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render, type CollectionEntry } from 'astro:content';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import TbdText from '../../components/TbdText.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSingleton, getTracks } from '../../lib/content';
+import { breadcrumbs } from '../../lib/jsonld';
+import { site } from '../../site.config';
+
+export const getStaticPaths = (async () => {
+  const tracks = await getTracks();
+  return tracks.map((track) => ({ params: { slug: track.id }, props: { track, all: tracks } }));
+}) satisfies GetStaticPaths;
+
+const { track, all } = Astro.props as { track: CollectionEntry<'tracks'>; all: CollectionEntry<'tracks'>[] };
+const { Content } = await render(track);
+const home = await getSingleton('home');
+const others = all.filter((t) => t.id !== track.id);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Tracks', path: '/tracks/' },
+  { name: track.data.title, path: `/tracks/${track.id}/` },
+];
+---
+
+<BaseLayout
+  title={`${track.data.title} (training track)`}
+  description={track.data.summary}
+  jsonLd={[breadcrumbs(crumbs)]}
+>
+  <article class="bg-white pt-8 pb-16 md:pb-24">
+    <div class="container-site flex flex-wrap items-start gap-12">
+      <div class="flex min-w-0 flex-[2_1_520px] flex-col gap-6">
+        <Breadcrumbs items={crumbs} />
+        <p class="flex flex-wrap items-center gap-3 text-sm">
+          <span class="rounded-full bg-mint px-2.5 py-0.5 font-semibold text-evergreen">{track.data.audience}</span>
+          <span class="text-muted">
+            About <TbdText text={track.data.minutes} /> minutes
+          </span>
+        </p>
+        <h1 class="h-display">{track.data.title}</h1>
+        <p class="lead lead-xl">{track.data.summary}</p>
+        <div class="prose-site">
+          <Content />
+        </div>
+        {track.data.outcomes.length > 0 && (
+          <div class="flex flex-col gap-4 rounded-panel bg-mist p-8">
+            <h2 class="h3">After this track, staff can</h2>
+            <ul class="flex flex-col gap-2.5">
+              {track.data.outcomes.map((o) => (
+                <li class="flex items-start gap-3">
+                  <svg
+                    class="mt-1 flex-none"
+                    aria-hidden="true"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#0E5A4A"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M20 6 9 17l-5-5" />
+                  </svg>
+                  <span>{o}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <a href={site.primaryCta.href} class="btn btn-primary btn-lg" data-cta="track_page">
+            {site.primaryCta.label}
+          </a>
+          <span class="caption">{site.effortNote}</span>
+        </div>
+      </div>
+      <aside
+        class="flex min-w-0 flex-[1_1_280px] flex-col gap-4 md:sticky md:top-[104px]"
+        aria-labelledby="other-tracks"
+      >
+        <h2 id="other-tracks" class="eyebrow">
+          Other tracks
+        </h2>
+        <ul class="flex flex-col border-t border-line">
+          {others.map((t) => (
+            <li class="border-b border-line">
+              <a href={`/tracks/${t.id}/`} class="flex min-h-14 flex-col justify-center py-3 no-underline">
+                <span class="font-semibold text-ink">{t.data.title}</span>
+                <span class="text-sm text-muted">{t.data.audience}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  </article>
+  <CtaBand title={home.finalTitle} highlight={home.finalHighlight} lead={home.finalLead} location="track_band" />
+</BaseLayout>
