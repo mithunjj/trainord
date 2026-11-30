@@ -2,6 +2,9 @@
 
 Deviations from `CLAUDE.md` and why. Newest first.
 
+## 2026-11-30 — "Join the pilot" buttons are Ink, not Evergreen
+- CLAUDE.md says the primary button is Evergreen. On phones the header button, hero button and sticky bar were all Evergreen, the same as form submit buttons, so the main call to action didn't stand out. Owner decision: every "Join the pilot" link uses a new `.btn-cta` style (Ink `#0F1A24` fill, white text, hover `#1F2F3D`, 17.6:1 contrast). Form submit buttons and secondary actions stay Evergreen (`.btn-primary`); the Forest CTA band keeps Citron. No new colour token: Ink already exists.
+
 ## 2026-11-30 — Mailgun instead of Resend
 - Owner uses Mailgun (briefly SendGrid the same day, replaced before deploy). `notify()` in `src/lib/forms.ts` posts form-encoded fields to Mailgun's `/v3/<domain>/messages` with Basic auth, using `fetch` (no SDK). `RESEND_API_KEY` is replaced by `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` and optional `MAILGUN_REGION` (`eu` switches to `api.eu.mailgun.net`; default US). `NOTIFY_FROM` keeps the `Name <email>` format and defaults to `Trainord <notifications@<MAILGUN_DOMAIN>>`. CLAUDE.md, README and the privacy page were updated to match.
 - `GITHUB_REPO` in `keystatic.config.ts` set to `mithunjj/trainord`.

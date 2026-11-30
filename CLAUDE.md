@@ -138,7 +138,8 @@ DECISIONS.md         deviations from this file and why
 ```
 
 ### Buttons and links
-- Primary: Evergreen bg, white text. Secondary: 1.5px `#C9D3CF` border, Ink text (or a text link with →). On Forest: Citron bg + Ink text; outline with `#7FA39A`.
+- "Join the pilot" CTA (`.btn-cta`): Ink bg, white text, so it differs from every other button. Use it for every `site.primaryCta` link on light backgrounds.
+- Primary (`.btn-primary`, form submits and other actions): Evergreen bg, white text. Secondary: 1.5px `#C9D3CF` border, Ink text (or a text link with →). On Forest: Citron bg + Ink text; outline with `#7FA39A`.
 - Sizes: L 52px (hero, CTA bands), M 44px (header, forms, cards). Never below 44px touch target.
 - Focus: 3px Evergreen outline, 3px offset (Citron on Forest). Never remove focus styles.
 - Banned labels: Get started, Sign up free, Book a demo, Learn more.

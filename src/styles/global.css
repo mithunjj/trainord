@@ -196,6 +196,17 @@
   .btn-primary:hover {
     background: var(--color-evergreen-deep);
   }
+  /* "Join the pilot" call to action: Ink, so it never matches the Evergreen submit/secondary buttons. */
+  .btn-cta,
+  .btn-cta:hover {
+    color: #fff;
+  }
+  .btn-cta {
+    background: var(--color-ink);
+  }
+  .btn-cta:hover {
+    background: #1f2f3d;
+  }
   .btn-secondary {
     border: 1.5px solid var(--color-secondary-border);
     background: #fff;
