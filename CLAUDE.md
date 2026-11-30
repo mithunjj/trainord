@@ -29,12 +29,13 @@ Trainord = **Training + Nord** (north: a steady direction, a guiding goal). Bran
 - Quality: ESLint + Prettier (with `prettier-plugin-astro`)
 - No site search (decided: not needed at launch)
 
-## Commands (pnpm workspace; the app is the `site` package)
-- `pnpm --filter site dev` — dev server (Keystatic in local mode at `/keystatic`)
-- `pnpm --filter site build` / `pnpm --filter site preview`
-- `pnpm --filter site check` — `astro check` (types)
-- `pnpm --filter site lint` / `pnpm --filter site format`
-- `pnpm --filter site test:e2e` — Playwright smoke tests
+## Commands (pnpm; single package at the repo root)
+- `pnpm dev` — dev server in Node (Keystatic in local mode at `/keystatic/`; form API routes need `dev:worker` or `preview`)
+- `pnpm dev:worker` — dev server in the workerd runtime with local D1 (for testing forms)
+- `pnpm build` (warns on `[TBD]`) / `pnpm build:prod` (fails on `[TBD]`; used for deploys) / `pnpm preview`
+- `pnpm check` — `astro check` (types)
+- `pnpm lint` / `pnpm format`
+- `pnpm test:e2e` — Playwright smoke tests
 
 ## Structure
 ```
@@ -251,13 +252,13 @@ D1 binding `DB` is declared in `wrangler.toml`.
 3. `DECISIONS.md` with every deviation from this file and why.
 
 ## Verification (before declaring any build or upgrade done)
-- `pnpm --filter site build`, `check` and `lint` pass with zero errors and zero deprecation warnings.
+- `pnpm build`, `check` and `lint` pass with zero errors and zero deprecation warnings.
 - Run the production preview. Lighthouse CLI (mobile) against home, blog index and one post; report all four scores plus LCP, CLS, TBT.
 - Validate on a sample post: sitemap (no drafts or 404), RSS (valid, drafts excluded, autodiscovery link present), JSON-LD (correct schema.org types and required properties), OG and Twitter tags, generated OG image.
 - Submit both forms in the preview with and without JS (Turnstile in test mode).
 
 ## Before finishing any change
-- `pnpm --filter site check` and `pnpm --filter site build` pass.
+- `pnpm check` and `pnpm build` pass.
 - A new page has a title, description, OG image, sitemap entry, and one primary CTA.
 - No new client JS, third-party script or dependency without stating why.
 - No `[TBD]` left in production output; no full stops on headings; no AI product names.

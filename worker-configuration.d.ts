@@ -4,7 +4,7 @@ interface __BaseEnv_Env {
 	DB: D1Database;
 	PUBLIC_POSTHOG_HOST: "https://us.i.posthog.com";
 	TURNSTILE_SECRET_KEY: string;
-	RESEND_API_KEY: string;
+	SENDGRID_API_KEY: string;
 	LEAD_NOTIFY_EMAIL: string;
 	CONTACT_NOTIFY_EMAIL: string;
 	NOTIFY_FROM: string;
@@ -17,7 +17,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "PUBLIC_POSTHOG_HOST" | "TURNSTILE_SECRET_KEY" | "RESEND_API_KEY" | "LEAD_NOTIFY_EMAIL" | "CONTACT_NOTIFY_EMAIL" | "NOTIFY_FROM">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "PUBLIC_POSTHOG_HOST" | "TURNSTILE_SECRET_KEY" | "SENDGRID_API_KEY" | "LEAD_NOTIFY_EMAIL" | "CONTACT_NOTIFY_EMAIL" | "NOTIFY_FROM">> {}
 }
 declare module "*.txt" {
 	const value: string;

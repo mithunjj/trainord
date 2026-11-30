@@ -10,14 +10,14 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4321', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:4322', trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel } },
     { name: 'phone', use: { ...devices['Pixel 7'], channel } },
   ],
   webServer: {
-    command: 'pnpm preview --port 4321',
-    url: 'http://localhost:4321/',
+    command: 'pnpm preview --port 4322',
+    url: 'http://localhost:4322/',
     reuseExistingServer: true,
     timeout: 120_000,
   },

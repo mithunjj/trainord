@@ -2,7 +2,7 @@ import { collection, config, fields, singleton } from '@keystatic/core';
 
 // Keep in sync with src/content.config.ts — change both together.
 // GitHub repository edited in production. Set this once the repo exists.
-const GITHUB_REPO = 'OWNER/trainord' as const;
+const GITHUB_REPO = 'mithunjj/trainord' as const;
 
 const mdxBody = (label = 'Body') =>
   fields.mdx({

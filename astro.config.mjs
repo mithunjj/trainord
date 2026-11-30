@@ -12,13 +12,21 @@ import { draftSlugs } from './src/lib/drafts.mjs';
 const excluded = ['/404/', '/pilot/thanks/', '/contact/thanks/', '/keystatic', '/api/'];
 const drafts = draftSlugs();
 
+// `pnpm dev` runs in Node without the Cloudflare adapter: Keystatic local mode reads and writes
+// content files with node:fs, which the workerd dev runtime cannot do. `pnpm dev:worker` keeps the
+// workerd runtime + local D1 for testing the form API routes. Builds and preview always use the adapter.
+const nodeDev = process.argv.includes('dev') && process.env.npm_lifecycle_event !== 'dev:worker';
+
 export default defineConfig({
   site: siteUrl,
-  trailingSlash: 'always',
+  // 'ignore', not 'always': Keystatic's admin calls /api/keystatic/* without a trailing slash, which
+  // 'always' turns into a 404. All links, canonicals, sitemap and RSS URLs still use trailing slashes,
+  // and Workers static assets redirect /page to /page/ (see DECISIONS.md).
+  trailingSlash: 'ignore',
   build: { format: 'directory', inlineStylesheets: 'auto' },
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   // Node prerender: OG images (satori + resvg) read font files from disk at build time.
-  adapter: cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
+  adapter: nodeDev ? undefined : cloudflare({ imageService: 'compile', prerenderEnvironment: 'node' }),
   // No sessions are used; stops the adapter from requiring a SESSION KV namespace.
   session: false,
   integrations: [

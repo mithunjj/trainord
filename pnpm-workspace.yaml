@@ -1,6 +1,0 @@
-packages:
-  - site
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - workerd

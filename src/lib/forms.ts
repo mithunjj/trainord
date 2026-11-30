@@ -1,5 +1,5 @@
 /**
- * Shared helper for /api/lead and /api/contact: parse, honeypot, Turnstile, Resend, responses.
+ * Shared helper for /api/lead and /api/contact: parse, honeypot, Turnstile, SendGrid, responses.
  * Server-only (imports cloudflare:workers).
  */
 import { env } from 'cloudflare:workers';
@@ -117,11 +117,15 @@ export async function notify(opts: {
   fields: Record<string, string | null | undefined>;
   replyTo?: string;
 }) {
-  const key = env.RESEND_API_KEY;
+  const key = env.SENDGRID_API_KEY;
   if (!key || !opts.to) {
-    console.warn('[forms] RESEND_API_KEY or notify address not set; skipping email');
+    console.warn('[forms] SENDGRID_API_KEY or notify address not set; skipping email');
     return;
   }
+  // NOTIFY_FROM is "Name <email>" or a bare address.
+  const fromRaw = env.NOTIFY_FROM ?? 'Trainord <notifications@trainord.com>';
+  const m = fromRaw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  const from = m ? { email: m[2], name: m[1] || undefined } : { email: fromRaw.trim() };
   const rows = Object.entries(opts.fields)
     .map(
       ([k, v]) =>
@@ -129,21 +133,26 @@ export async function notify(opts: {
     )
     .join('');
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
       method: 'POST',
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        from: env.NOTIFY_FROM ?? 'Trainord <notifications@trainord.com>',
-        to: opts.to.split(',').map((s) => s.trim()),
-        reply_to: opts.replyTo,
+        personalizations: [{ to: opts.to.split(',').map((s) => ({ email: s.trim() })) }],
+        from,
+        ...(opts.replyTo ? { reply_to: { email: opts.replyTo } } : {}),
         subject: opts.subject,
-        html: `<table style="font-family:system-ui,sans-serif;font-size:14px">${rows}</table>`,
+        content: [
+          {
+            type: 'text/html',
+            value: `<table style="font-family:system-ui,sans-serif;font-size:14px">${rows}</table>`,
+          },
+        ],
       }),
     });
-    if (!res.ok) console.error('[forms] Resend error', res.status, await res.text());
+    if (!res.ok) console.error('[forms] SendGrid error', res.status, await res.text());
   } catch (err) {
     // The row is already stored; a failed email must not fail the submission.
-    console.error('[forms] Resend failed', err);
+    console.error('[forms] SendGrid failed', err);
   }
 }
 

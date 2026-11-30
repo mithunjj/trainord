@@ -13,6 +13,7 @@ export default defineConfig(
       'worker-configuration.d.ts',
       'playwright-report/',
       'test-results/',
+      'lighthouse/',
     ],
   },
   ...tseslint.configs.recommended,

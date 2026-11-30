@@ -7,3 +7,5 @@ worker-configuration.d.ts
 src/content/**/*.mdx
 test-results
 playwright-report
+lighthouse
+*.md

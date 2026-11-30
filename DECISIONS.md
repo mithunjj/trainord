@@ -2,10 +2,24 @@
 
 Deviations from `CLAUDE.md` and why. Newest first.
 
+## 2026-11-30 — SendGrid instead of Resend
+- Owner uses SendGrid. `notify()` in `src/lib/forms.ts` now calls the SendGrid v3 `mail/send` endpoint with `fetch` (still no SDK). Secret renamed `RESEND_API_KEY` → `SENDGRID_API_KEY`; `NOTIFY_FROM` keeps the `Name <email>` format. Privacy page and README updated. CLAUDE.md still says Resend (stack + form API sections) — update when convenient.
+- `GITHUB_REPO` in `keystatic.config.ts` set to `mithunjj/trainord`.
+
+## 2026-11-28 — Keystatic local mode fixes
+- **`trailingSlash: 'ignore'` instead of 'always'.** Keystatic's admin calls `/api/keystatic/*` without a trailing slash, and 'always' turns those into 404 HTML pages ("Unable to load collection … not valid JSON"). Every link, canonical, sitemap and RSS URL is still written with a trailing slash, and static pages are built as directories, so Workers assets redirect `/page` to `/page/`.
+- **`pnpm dev` runs in Node without the Cloudflare adapter.** Since Astro 6 the adapter runs `astro dev` inside workerd, where Keystatic's local mode can't read or write content files (it failed with "exports is not defined"). The form API routes need the Workers runtime, so they are tested with `pnpm dev:worker` (workerd + local D1) or `pnpm preview`. Builds and preview always use the adapter. The switch is in `astro.config.mjs` (`nodeDev`).
+- Playwright runs the preview on port 4322, so it doesn't collide with a dev server on 4321.
+- `.gitattributes` forces LF line endings. With Windows `core.autocrlf`, checked-out files became CRLF, which Prettier flags and Keystatic rewrites as LF.
+
+## 2026-11-28 — Flattened to a single package at the repo root
+- CLAUDE.md specified a pnpm workspace with the app in a `site` package. The portal will be a separate repo, so there is no second package to justify a workspace. The app now lives at the repo root: one `package.json`, plain `pnpm dev` / `npm run dev`, and no `pnpm-workspace.yaml` (`onlyBuiltDependencies` moved to `package.json` under `pnpm`). CLAUDE.md's Commands and Verification sections were updated to match. Owner decision.
+- Markdown files are excluded from Prettier so CLAUDE.md, README and DECISIONS keep their hand formatting.
+
 ## 2026-11-28 — First build
 
 ### Hosting and platform
-- **Cloudflare Workers with static assets, not Cloudflare Pages.** `@astrojs/cloudflare` v14 (the version for Astro 7) no longer supports Pages; its docs say to move to Workers. Static pages are still served as assets, and only `/api/*` and `/keystatic` run in the Worker. Deploy through Workers Builds (git push) or `pnpm --filter site deploy`. Approved by the owner.
+- **Cloudflare Workers with static assets, not Cloudflare Pages.** `@astrojs/cloudflare` v14 (the version for Astro 7) no longer supports Pages; its docs say to move to Workers. Static pages are still served as assets, and only `/api/*` and `/keystatic` run in the Worker. Deploy through Workers Builds (git push) or `pnpm run deploy` (plain `pnpm deploy` is a built-in pnpm command). Approved by the owner.
 - **`wrangler.jsonc` instead of `wrangler.toml`.** This is the format the adapter docs use. The D1 binding `DB` is declared there.
 - **`session: false` in `astro.config`.** Otherwise the adapter turns on sessions and requires a `SESSION` KV namespace. The site doesn't use sessions.
 - **Prerender runs in Node (`prerenderEnvironment: 'node'`).** OG images read font files and the resvg wasm binary from disk at build time. `imageService: 'compile'` optimizes images at build time with no runtime Images binding.
