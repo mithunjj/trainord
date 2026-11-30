@@ -1,22 +1,19 @@
 {
-	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "trainord-site",
-	"main": "@astrojs/cloudflare/entrypoints/server",
-	"compatibility_date": "2026-11-01",
-	"compatibility_flags": [
-		"nodejs_compat"
-	],
-	"observability": {
-		"enabled": true
-	},
-	"d1_databases": [
-		{
-			"binding": "trainord",
-			"database_name": "trainord",
-			"database_id": "2bcda138-1bce-4ed8-be16-556f0625dc69"
-		},
-	],
-	"vars": {
-		"PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
-	},
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trainord-site",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "trainord",
+      "database_id": "2bcda138-1bce-4ed8-be16-556f0625dc69",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "vars": {
+    "PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+  },
 }
