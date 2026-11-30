@@ -1,6 +1,6 @@
 # Trainord marketing site
 
-Astro 7 + Tailwind 4 + MDX, content in Keystatic, deployed to Cloudflare Workers (static assets + on-demand `/api/*` and `/keystatic`), forms into D1 with SendGrid notifications.
+Astro 7 + Tailwind 4 + MDX, content in Keystatic, deployed to Cloudflare Workers (static assets + on-demand `/api/*` and `/keystatic`), forms into D1 with Mailgun notifications.
 
 Single pnpm package at the repo root (the portal lives in its own repo). Project rules: `CLAUDE.md`. Deviations: `DECISIONS.md`.
 
@@ -57,11 +57,11 @@ Editable copy (Keystatic): homepage copy and pilot terms (`src/content/settings/
 The Astro Cloudflare adapter no longer supports Pages; this deploys as a Worker with static assets.
 
 1. **D1:** `npx wrangler d1 create trainord` → paste the `database_id` into `wrangler.jsonc`, then `npx wrangler d1 migrations apply trainord --remote`.
-2. **Secrets:** `npx wrangler secret put <NAME>` for `TURNSTILE_SECRET_KEY`, `SENDGRID_API_KEY`, `LEAD_NOTIFY_EMAIL`, `CONTACT_NOTIFY_EMAIL` (optional), `NOTIFY_FROM` (optional), `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`.
+2. **Secrets:** `npx wrangler secret put <NAME>` for `TURNSTILE_SECRET_KEY`, `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_REGION` (only `eu` for EU-region accounts), `LEAD_NOTIFY_EMAIL`, `CONTACT_NOTIFY_EMAIL` (optional), `NOTIFY_FROM` (optional), `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`.
 3. **Build-time vars** (Workers Builds → build variables): `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
 4. **Workers Builds:** connect the GitHub repo; root directory `/` (repo root); build command `pnpm build:prod`; deploy command `npx wrangler deploy`. Node version comes from `.nvmrc`.
 5. **Turnstile:** create a widget for the production hostname.
-6. **SendGrid:** authenticate the sending domain (or verify a single sender) used in `NOTIFY_FROM`; create an API key with the "Mail Send" permission.
+6. **Mailgun:** add a sending domain (e.g. `mg.trainord.com`), add the DNS records Mailgun shows (SPF, DKIM, and the tracking CNAME if wanted) and wait until it shows "Verified". Set `MAILGUN_DOMAIN` to that domain and `NOTIFY_FROM` to an address on it (default `Trainord <notifications@<MAILGUN_DOMAIN>>`). Create a sending API key (Domain settings → Sending keys). On a Mailgun sandbox domain, recipients must be added as authorized recipients first.
 7. **Keystatic GitHub mode:** set `GITHUB_REPO` in `keystatic.config.ts`, then open `/keystatic` on the deployed site and follow the GitHub App setup; edits commit to the repo and trigger a rebuild.
 8. **Domain:** add the custom domain to the Worker; update `src/site.url.mjs` and `public/robots.txt` if it isn't `trainord.com`.
 

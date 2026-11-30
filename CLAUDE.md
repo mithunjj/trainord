@@ -23,7 +23,7 @@ Trainord = **Training + Nord** (north: a steady direction, a guiding goal). Bran
 - Content: Astro content collections with the `glob` loader and Zod schemas, edited through Keystatic at `/keystatic`
 - Hosting: Cloudflare Pages with the `@astrojs/cloudflare` adapter
   - Pages are prerendered by default; only `/api/*` and `/keystatic` render on demand
-- Forms: Astro API routes → Cloudflare D1 + Resend notification email; Cloudflare Turnstile + honeypot for spam
+- Forms: Astro API routes → Cloudflare D1 + Mailgun notification email; Cloudflare Turnstile + honeypot for spam
 - Analytics: PostHog in cookieless mode (`persistence: 'memory'`), so no consent banner
 - SEO: `@astrojs/sitemap`, `@astrojs/rss`, one `<SEO />` component, JSON-LD, build-time OG images
 - Quality: ESLint + Prettier (with `prettier-plugin-astro`)
@@ -204,7 +204,7 @@ Order: Hero → Problem (numbered list) → What you get (list + sample certific
 - Editors change copy, blog posts, FAQs, track descriptions, pilot terms and team entries (founder, authors) — not layout, components or `site.config.ts`.
 
 ## Form APIs (`src/pages/api/lead.ts`, `src/pages/api/contact.ts`)
-- Both: `export const prerender = false`. Validate input with zod. Verify Turnstile server-side. Silently reject if the honeypot is filled (hide it with CSS + `aria-hidden`, not `type="hidden"`). Share one helper for Turnstile, honeypot and Resend.
+- Both: `export const prerender = false`. Validate input with zod. Verify Turnstile server-side. Silently reject if the honeypot is filled (hide it with CSS + `aria-hidden`, not `type="hidden"`). Share one helper for Turnstile, honeypot and Mailgun.
 - `lead.ts` → D1 `leads`: id, created_at, name, email, business, staff_count, role, country, utm_source, utm_medium, utm_campaign, referrer. Notify `LEAD_NOTIFY_EMAIL`.
 - `contact.ts` → D1 `messages`: id, created_at, name, email, message, referrer. Notify `CONTACT_NOTIFY_EMAIL` (falls back to `LEAD_NOTIFY_EMAIL`).
 - Forms work without JS (normal POST → redirect to the thank-you page); with JS they show inline success/error. Submit shows "Sending…" and disables.
@@ -221,7 +221,9 @@ PUBLIC_POSTHOG_KEY=
 PUBLIC_POSTHOG_HOST=
 PUBLIC_TURNSTILE_SITE_KEY=
 TURNSTILE_SECRET_KEY=
-RESEND_API_KEY=
+MAILGUN_API_KEY=
+MAILGUN_DOMAIN=
+MAILGUN_REGION=
 LEAD_NOTIFY_EMAIL=
 CONTACT_NOTIFY_EMAIL=
 KEYSTATIC_GITHUB_CLIENT_ID=

@@ -1,6 +1,8 @@
 # Copy to .dev.vars for `astro dev` / `astro preview` (wrangler local). Turnstile test keys always pass.
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
-SENDGRID_API_KEY=
+MAILGUN_API_KEY=
+MAILGUN_DOMAIN=
+MAILGUN_REGION=
 LEAD_NOTIFY_EMAIL=
 CONTACT_NOTIFY_EMAIL=
 NOTIFY_FROM=

@@ -2,8 +2,8 @@
 
 Deviations from `CLAUDE.md` and why. Newest first.
 
-## 2026-11-30 — SendGrid instead of Resend
-- Owner uses SendGrid. `notify()` in `src/lib/forms.ts` now calls the SendGrid v3 `mail/send` endpoint with `fetch` (still no SDK). Secret renamed `RESEND_API_KEY` → `SENDGRID_API_KEY`; `NOTIFY_FROM` keeps the `Name <email>` format. Privacy page and README updated. CLAUDE.md still says Resend (stack + form API sections) — update when convenient.
+## 2026-11-30 — Mailgun instead of Resend
+- Owner uses Mailgun (briefly SendGrid the same day, replaced before deploy). `notify()` in `src/lib/forms.ts` posts form-encoded fields to Mailgun's `/v3/<domain>/messages` with Basic auth, using `fetch` (no SDK). `RESEND_API_KEY` is replaced by `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` and optional `MAILGUN_REGION` (`eu` switches to `api.eu.mailgun.net`; default US). `NOTIFY_FROM` keeps the `Name <email>` format and defaults to `Trainord <notifications@<MAILGUN_DOMAIN>>`. CLAUDE.md, README and the privacy page were updated to match.
 - `GITHUB_REPO` in `keystatic.config.ts` set to `mithunjj/trainord`.
 
 ## 2026-11-28 — Keystatic local mode fixes
@@ -43,7 +43,7 @@ Deviations from `CLAUDE.md` and why. Newest first.
 ### Forms
 - **Without JS, Turnstile can't run.** A POST without a token is accepted (the honeypot still applies) and flagged `verified: no (submitted without JS)` in the notification email. A token that is present but invalid is rejected. To block all no-JS submissions instead, return a failure for `'missing'` in `src/lib/forms.ts`.
 - With JS, both forms show inline success/error. Without JS, they redirect to `/pilot/thanks/` or `/contact/thanks/`, and validation errors render as a small noindex page with a link back.
-- **Resend is called with `fetch`, not the SDK** (one call, no dependency). Turnstile works the same way. `NOTIFY_FROM` (optional) sets the sender and defaults to `Trainord <notifications@trainord.com>`.
+- **The email API is called with `fetch`, not an SDK** (one call, no dependency; Resend at first, now Mailgun, see above). Turnstile works the same way. `NOTIFY_FROM` (optional) sets the sender.
 - Country options are United States, United Kingdom, Canada, Australia and Other, as in the design guide.
 
 ### Content

@@ -1,5 +1,5 @@
 /**
- * Shared helper for /api/lead and /api/contact: parse, honeypot, Turnstile, SendGrid, responses.
+ * Shared helper for /api/lead and /api/contact: parse, honeypot, Turnstile, Mailgun, responses.
  * Server-only (imports cloudflare:workers).
  */
 import { env } from 'cloudflare:workers';
@@ -117,15 +117,13 @@ export async function notify(opts: {
   fields: Record<string, string | null | undefined>;
   replyTo?: string;
 }) {
-  const key = env.SENDGRID_API_KEY;
-  if (!key || !opts.to) {
-    console.warn('[forms] SENDGRID_API_KEY or notify address not set; skipping email');
+  const key = env.MAILGUN_API_KEY;
+  const domain = env.MAILGUN_DOMAIN;
+  if (!key || !domain || !opts.to) {
+    console.warn('[forms] MAILGUN_API_KEY, MAILGUN_DOMAIN or notify address not set; skipping email');
     return;
   }
-  // NOTIFY_FROM is "Name <email>" or a bare address.
-  const fromRaw = env.NOTIFY_FROM ?? 'Trainord <notifications@trainord.com>';
-  const m = fromRaw.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
-  const from = m ? { email: m[2], name: m[1] || undefined } : { email: fromRaw.trim() };
+  const base = env.MAILGUN_REGION?.toLowerCase() === 'eu' ? 'https://api.eu.mailgun.net' : 'https://api.mailgun.net';
   const rows = Object.entries(opts.fields)
     .map(
       ([k, v]) =>
@@ -133,26 +131,22 @@ export async function notify(opts: {
     )
     .join('');
   try {
-    const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
+    // Mailgun takes form-encoded fields; NOTIFY_FROM is "Name <email>" or a bare address.
+    const body = new URLSearchParams();
+    body.set('from', env.NOTIFY_FROM ?? `Trainord <notifications@${domain}>`);
+    for (const to of opts.to.split(',')) body.append('to', to.trim());
+    if (opts.replyTo) body.set('h:Reply-To', opts.replyTo);
+    body.set('subject', opts.subject);
+    body.set('html', `<table style="font-family:system-ui,sans-serif;font-size:14px">${rows}</table>`);
+    const res = await fetch(`${base}/v3/${encodeURIComponent(domain)}/messages`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        personalizations: [{ to: opts.to.split(',').map((s) => ({ email: s.trim() })) }],
-        from,
-        ...(opts.replyTo ? { reply_to: { email: opts.replyTo } } : {}),
-        subject: opts.subject,
-        content: [
-          {
-            type: 'text/html',
-            value: `<table style="font-family:system-ui,sans-serif;font-size:14px">${rows}</table>`,
-          },
-        ],
-      }),
+      headers: { Authorization: `Basic ${btoa(`api:${key}`)}` },
+      body,
     });
-    if (!res.ok) console.error('[forms] SendGrid error', res.status, await res.text());
+    if (!res.ok) console.error('[forms] Mailgun error', res.status, await res.text());
   } catch (err) {
     // The row is already stored; a failed email must not fail the submission.
-    console.error('[forms] SendGrid failed', err);
+    console.error('[forms] Mailgun failed', err);
   }
 }
 
