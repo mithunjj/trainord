@@ -2,6 +2,12 @@
 
 Deviations from `CLAUDE.md` and why. Newest first.
 
+## 2026-11-30 — Removed the `[TBD]` build check
+- Owner decision: the content audit is done by hand, so `scripts/check-tbd.mjs` is deleted. `pnpm build` is now plain `astro build`. `build:prod` stays as an alias so the existing Cloudflare build command keeps working. `pnpm deploy` runs `pnpm build`. CLAUDE.md no longer requires a failing build check; `[TBD]` chips still render. The 2026-11-28 "`[TBD]` build check" entry below is superseded.
+
+## 2026-11-30 — Build-script approvals moved to `pnpm-workspace.yaml`
+- Cloudflare's build failed at `pnpm install --frozen-lockfile` with `ERR_PNPM_IGNORED_BUILDS` (esbuild, workerd). `packageManager` is now pnpm 12, which ignores the `pnpm` field in `package.json`, and `pnpm-workspace.yaml` held the unanswered placeholders `esbuild: set this to true or false`. Set `allowBuilds` for `esbuild`, `sharp` and `workerd` to `true` there and removed the old `pnpm.onlyBuiltDependencies` block. This is a settings file only; the repo is still a single package, not a workspace.
+
 ## 2026-11-30 — "Join the pilot" buttons are Ink, not Evergreen
 - CLAUDE.md says the primary button is Evergreen. On phones the header button, hero button and sticky bar were all Evergreen, the same as form submit buttons, so the main call to action didn't stand out. Owner decision: every "Join the pilot" link uses a new `.btn-cta` style (Ink `#0F1A24` fill, white text, hover `#1F2F3D`, 17.6:1 contrast). Form submit buttons and secondary actions stay Evergreen (`.btn-primary`); the Forest CTA band keeps Citron. No new colour token: Ink already exists.
 

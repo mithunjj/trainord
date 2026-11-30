@@ -9,15 +9,15 @@
   "scripts": {
     "dev": "astro dev",
     "dev:worker": "astro dev",
-    "build": "astro build && node scripts/check-tbd.mjs",
-    "build:prod": "astro build && node scripts/check-tbd.mjs --strict",
+    "build": "astro build",
+    "build:prod": "astro build",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test:e2e": "playwright test",
     "db:migrate:local": "wrangler d1 migrations apply trainord --local",
-    "deploy": "pnpm build:prod && wrangler deploy",
+    "deploy": "pnpm build && wrangler deploy",
     "types:cf": "wrangler types --include-runtime=false"
   },
   "dependencies": {
@@ -53,12 +53,5 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "wrangler": "4.169.0"
-  },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "sharp",
-      "workerd"
-    ]
   }
 }

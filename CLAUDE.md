@@ -32,7 +32,7 @@ Trainord = **Training + Nord** (north: a steady direction, a guiding goal). Bran
 ## Commands (pnpm; single package at the repo root)
 - `pnpm dev` — dev server in Node (Keystatic in local mode at `/keystatic/`; form API routes need `dev:worker` or `preview`)
 - `pnpm dev:worker` — dev server in the workerd runtime with local D1 (for testing forms)
-- `pnpm build` (warns on `[TBD]`) / `pnpm build:prod` (fails on `[TBD]`; used for deploys) / `pnpm preview`
+- `pnpm build` (`build:prod` is an alias) / `pnpm preview`
 - `pnpm check` — `astro check` (types)
 - `pnpm lint` / `pnpm format`
 - `pnpm test:e2e` — Playwright smoke tests
@@ -196,7 +196,7 @@ Order: Hero → Problem (numbered list) → What you get (list + sample certific
 - "Certificate" means a Trainord completion certificate. Never use "certified", "accredited", or "certification" in a way that implies a credential. Certificates carry: "Records training completed. Not a professional credential."
 - The AI-use policy is a "starter policy template"; recommend review by the business's own legal adviser.
 - No invented customers, logos, testimonials, stats, or pricing. Sample people in UI mockups are labelled "Sample".
-- `[TBD]` placeholders for missing facts (design shows them as yellow dashed chips). Point them out. A build check must fail if `[TBD]` appears in production HTML. Never put `[TBD]` inside a heading.
+- `[TBD]` placeholders for missing facts (design shows them as yellow dashed chips). Point them out. There is no build check for them: audit content by hand before launch. Never put `[TBD]` inside a heading.
 - Footer disclaimer on every page: "Trainord is not a law firm or insurer. Content is general training, not legal advice." (Wording under review now the audience is wider — see Open items.)
 
 ## Keystatic
@@ -264,4 +264,4 @@ D1 binding `DB` is declared in `wrangler.toml`.
 - `pnpm check` and `pnpm build` pass.
 - A new page has a title, description, OG image, sitemap entry, and one primary CTA.
 - No new client JS, third-party script or dependency without stating why.
-- No `[TBD]` left in production output; no full stops on headings; no AI product names.
+- Point out any `[TBD]` you add (the owner audits them by hand); no full stops on headings; no AI product names.

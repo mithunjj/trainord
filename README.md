@@ -22,8 +22,8 @@ For local form testing use the Turnstile test keys: site key `1x0000000000000000
 |---|---|
 | `pnpm dev` | Dev server in Node: drafts visible, Keystatic local mode at `/keystatic/`. Form API routes don't work here |
 | `pnpm dev:worker` | Dev server in the Workers runtime with local D1, for testing the forms (Keystatic doesn't work here) |
-| `pnpm build` | Production build; warns if `[TBD]` remains |
-| `pnpm build:prod` | Production build; **fails** if `[TBD]` remains (use for deploys) |
+| `pnpm build` | Production build |
+| `pnpm build:prod` | Same as `pnpm build` (kept so existing Cloudflare build settings keep working) |
 | `pnpm preview` | Serve the build in the Workers runtime (local D1) |
 | `pnpm check` | `astro check` (types) |
 | `pnpm lint` / `format` | ESLint / Prettier |
@@ -59,13 +59,13 @@ The Astro Cloudflare adapter no longer supports Pages; this deploys as a Worker 
 1. **D1:** `npx wrangler d1 create trainord` → paste the `database_id` into `wrangler.jsonc`, then `npx wrangler d1 migrations apply trainord --remote`.
 2. **Secrets:** `npx wrangler secret put <NAME>` for `TURNSTILE_SECRET_KEY`, `MAILGUN_API_KEY`, `MAILGUN_DOMAIN`, `MAILGUN_REGION` (only `eu` for EU-region accounts), `LEAD_NOTIFY_EMAIL`, `CONTACT_NOTIFY_EMAIL` (optional), `NOTIFY_FROM` (optional), `KEYSTATIC_GITHUB_CLIENT_ID`, `KEYSTATIC_GITHUB_CLIENT_SECRET`, `KEYSTATIC_SECRET`.
 3. **Build-time vars** (Workers Builds → build variables): `PUBLIC_POSTHOG_KEY`, `PUBLIC_POSTHOG_HOST`, `PUBLIC_TURNSTILE_SITE_KEY`, `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG`.
-4. **Workers Builds:** connect the GitHub repo; root directory `/` (repo root); build command `pnpm build:prod`; deploy command `npx wrangler deploy`. Node version comes from `.nvmrc`.
+4. **Workers Builds:** connect the GitHub repo; root directory `/` (repo root); build command `pnpm build`; deploy command `npx wrangler deploy`. Node version comes from `.nvmrc`.
 5. **Turnstile:** create a widget for the production hostname.
 6. **Mailgun:** add a sending domain (e.g. `mg.trainord.com`), add the DNS records Mailgun shows (SPF, DKIM, and the tracking CNAME if wanted) and wait until it shows "Verified". Set `MAILGUN_DOMAIN` to that domain and `NOTIFY_FROM` to an address on it (default `Trainord <notifications@<MAILGUN_DOMAIN>>`). Create a sending API key (Domain settings → Sending keys). On a Mailgun sandbox domain, recipients must be added as authorized recipients first.
 7. **Keystatic GitHub mode:** set `GITHUB_REPO` in `keystatic.config.ts`, then open `/keystatic` on the deployed site and follow the GitHub App setup; edits commit to the repo and trigger a rebuild.
 8. **Domain:** add the custom domain to the Worker; update `src/site.url.mjs` and `public/robots.txt` if it isn't `trainord.com`.
 
-`build:prod` fails while any `[TBD]` placeholder remains — that is intentional.
+There is no automatic check for `[TBD]` placeholders any more. Before launch, search the content for `[TBD` (`src/content/`, `src/components/`) and audit the built pages by hand.
 
 ## Upgrading
 
